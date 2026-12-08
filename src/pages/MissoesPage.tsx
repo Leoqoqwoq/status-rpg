@@ -66,7 +66,10 @@ export function MissoesPage() {
         )}
         <ul className="space-y-3">
           {active.map((habit) => (
-            <li key={habit.id} className="border border-gold/20 p-3">
+            <li
+              key={habit.id}
+              className={`mission-row border border-cyan/20 p-3 ${doneIds.has(habit.id) ? 'is-done' : ''}`}
+            >
               <label className="flex items-start gap-3">
                 <input
                   type="checkbox"
@@ -76,7 +79,7 @@ export function MissoesPage() {
                   onChange={(event) => void setHabitDone(habit, date, event.target.checked)}
                 />
                 <span>
-                  <span className="block">{habit.name}</span>
+                  <span className="mission-name block">{habit.name}</span>
                   <span className="font-mono text-xs text-cyan">+{formatInt(habit.xp)} XP</span>
                 </span>
               </label>

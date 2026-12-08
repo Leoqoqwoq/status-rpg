@@ -19,7 +19,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] disabled:cursor-not-allowed disabled:opacity-50 ${tones[tone]} ${className}`}
+      className={`press px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] disabled:cursor-not-allowed disabled:opacity-50 ${tones[tone]} ${className}`}
       {...props}
     />
   )

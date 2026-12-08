@@ -57,20 +57,20 @@ export function StatusWindow({
           </span>
         </div>
         <div className="stat-track mt-2">
-          <div className="h-full bg-gradient-to-r from-gold-dim to-gold" style={{ width: `${ratio}%` }} />
+          <div className="xp-fill h-full" style={{ width: `${ratio}%` }} />
         </div>
         <p className="mt-1 text-right font-mono text-[10px] text-muted">
           Total {formatInt(stats.totalXp)} XP
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <Link to="/missoes" className="rpg-chip">
+          <Link to="/dia" className="rpg-chip">
             <span>Hoje</span>
             <strong>
               {done}/{missionCount}
             </strong>
           </Link>
-          <Link to="/registro" className="rpg-chip">
+          <Link to="/dia/registro" className="rpg-chip">
             <span>Registro</span>
             <strong>{logged ? 'Enviado' : 'Pendente'}</strong>
           </Link>

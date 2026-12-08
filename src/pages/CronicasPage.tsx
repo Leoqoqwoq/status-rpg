@@ -74,7 +74,7 @@ export function CronicasPage() {
             </p>
             <div className="h-52 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <LineChart key={metric.id} data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke="rgba(228,197,106,0.15)" vertical={false} />
                   <XAxis dataKey="label" stroke="#a39884" fontSize={11} tickLine={false} />
                   <YAxis
@@ -104,7 +104,8 @@ export function CronicasPage() {
                     stroke="#8fdfff"
                     strokeWidth={2}
                     dot={{ r: 3, fill: '#e4c56a', strokeWidth: 0 }}
-                    isAnimationActive={false}
+                    isAnimationActive
+                    animationDuration={900}
                   />
                 </LineChart>
               </ResponsiveContainer>

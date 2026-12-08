@@ -6,6 +6,7 @@ import { useAuth } from './context/auth.ts'
 import { AuthProvider } from './context/AuthContext.tsx'
 import { GameProvider } from './context/GameContext.tsx'
 import { firebaseConfigError } from './lib/firebase.ts'
+import { DiaPage } from './pages/DiaPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { MissoesPage } from './pages/MissoesPage.tsx'
 import { ObjetivosPage } from './pages/ObjetivosPage.tsx'
@@ -47,9 +48,13 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route element={<Layout />}>
               <Route index element={<StatusPage />} />
-              <Route path="missoes" element={<MissoesPage />} />
+              <Route path="dia" element={<DiaPage />}>
+                <Route index element={<MissoesPage />} />
+                <Route path="registro" element={<RegistroPage />} />
+              </Route>
+              <Route path="missoes" element={<Navigate to="/dia" replace />} />
               <Route path="treino" element={<TreinoPage />} />
-              <Route path="registro" element={<RegistroPage />} />
+              <Route path="registro" element={<Navigate to="/dia/registro" replace />} />
               <Route
                 path="cronicas"
                 element={

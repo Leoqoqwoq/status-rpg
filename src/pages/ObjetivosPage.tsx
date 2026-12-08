@@ -88,7 +88,7 @@ export function ObjetivosPage() {
         const ratio = Math.min(100, (quest.currentValue / quest.targetValue) * 100)
         const draft = drafts[quest.id] ?? String(quest.currentValue)
         return (
-          <section key={quest.id} className="system-frame p-4">
+          <section key={quest.id} className="system-frame contract p-4">
             <h2 className="font-display text-xl">{quest.title}</h2>
             {quest.description && <p className="mt-1 text-sm text-muted">{quest.description}</p>}
             <p className="mt-2 font-mono text-sm text-cyan">
@@ -148,7 +148,7 @@ export function ObjetivosPage() {
           <h2 className="font-mono text-[10px] tracking-[0.22em] text-gold">CONCLUÍDAS</h2>
           <ul className="mt-3 space-y-3">
             {completed.map((quest) => (
-              <li key={quest.id} className="border border-gold/20 p-3">
+              <li key={quest.id} className="contract-done border border-gold/40 p-3">
                 <p>{quest.title}</p>
                 <p className="mt-1 font-mono text-xs text-cyan">
                   +{formatInt(quest.xpReward)} XP

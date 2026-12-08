@@ -7,12 +7,54 @@ import { DAILY_LOG_XP } from '../lib/stats.ts'
 import type { DailyLog } from '../lib/types.ts'
 
 const moods = [
-  { value: '1', label: '1 — Abalado' },
-  { value: '2', label: '2 — Instável' },
-  { value: '3', label: '3 — Estável' },
-  { value: '4', label: '4 — Firme' },
-  { value: '5', label: '5 — Inabalável' },
+  { value: '1', label: 'Abalado' },
+  { value: '2', label: 'Instável' },
+  { value: '3', label: 'Estável' },
+  { value: '4', label: 'Firme' },
+  { value: '5', label: 'Inabalável' },
 ]
+
+function bump(raw: string, delta: number, digits: number): string {
+  const current = Number(raw.trim().replace(',', '.'))
+  const base = Number.isFinite(current) ? current : 0
+  const next = Math.max(0, Math.round((base + delta) * 100) / 100)
+  if (digits === 0) return String(Math.round(next))
+  return String(next)
+}
+
+function Stepper({
+  value,
+  onChange,
+  delta,
+  digits,
+  inputMode,
+  placeholder,
+}: {
+  value: string
+  onChange: (value: string) => void
+  delta: number
+  digits: number
+  inputMode: 'decimal' | 'numeric'
+  placeholder?: string
+}) {
+  return (
+    <div className="stepper">
+      <button type="button" aria-label="Diminuir" onClick={() => onChange(bump(value, -delta, digits))}>
+        −
+      </button>
+      <input
+        className="field-input"
+        inputMode={inputMode}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <button type="button" aria-label="Aumentar" onClick={() => onChange(bump(value, delta, digits))}>
+        +
+      </button>
+    </div>
+  )
+}
 
 function fieldText(value: number | null | undefined): string {
   return value == null ? '' : String(value)
@@ -74,10 +116,10 @@ function RegistroForm({
       <div>
         <p className="font-mono text-[10px] tracking-[0.28em] text-gold">REGISTRO DO DIA</p>
         <h1 className="mt-2 font-display text-2xl">{formatLongDate(date)}</h1>
-        <p className="mt-2 text-sm text-muted">
+        <p className={`mt-2 text-sm ${existing?.xpGranted ? 'text-muted' : 'text-cyan'}`}>
           {existing?.xpGranted
             ? `Este dia já concedeu ${DAILY_LOG_XP} XP. Atualizar os números não dá XP de novo.`
-            : `O primeiro envio deste dia concede ${DAILY_LOG_XP} XP.`}
+            : `O primeiro envio deste dia concede +${DAILY_LOG_XP} XP.`}
         </p>
       </div>
 
@@ -94,48 +136,32 @@ function RegistroForm({
         />
       </Field>
       <Field label="Peso (kg)">
-        <input
-          className="field-input"
-          inputMode="decimal"
-          value={weight}
-          onChange={(event) => setWeight(event.target.value)}
-          placeholder="70,5"
-        />
+        <Stepper value={weight} onChange={setWeight} delta={0.1} digits={1} inputMode="decimal" placeholder="70,5" />
       </Field>
       <Field label="Estudo (minutos)">
-        <input
-          className="field-input"
-          inputMode="numeric"
-          value={study}
-          onChange={(event) => setStudy(event.target.value)}
-        />
+        <Stepper value={study} onChange={setStudy} delta={15} digits={0} inputMode="numeric" />
       </Field>
       <Field label="Sono (horas)">
-        <input
-          className="field-input"
-          inputMode="decimal"
-          value={sleep}
-          onChange={(event) => setSleep(event.target.value)}
-          placeholder="7,5"
-        />
+        <Stepper value={sleep} onChange={setSleep} delta={0.5} digits={1} inputMode="decimal" placeholder="7,5" />
       </Field>
       <Field label="Treino (minutos)">
-        <input
-          className="field-input"
-          inputMode="numeric"
-          value={workout}
-          onChange={(event) => setWorkout(event.target.value)}
-        />
+        <Stepper value={workout} onChange={setWorkout} delta={5} digits={0} inputMode="numeric" />
       </Field>
       <Field label="Humor">
-        <select className="field-input" value={mood} onChange={(event) => setMood(event.target.value)}>
-          <option value="">Não informar</option>
+        <div className="mood-lights" role="group" aria-label="Humor">
           {moods.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
+            <button
+              key={item.value}
+              type="button"
+              className={mood === item.value ? 'is-on' : ''}
+              aria-label={item.label}
+              aria-pressed={mood === item.value}
+              onClick={() => setMood((current) => (current === item.value ? '' : item.value))}
+            >
+              {item.value}
+            </button>
           ))}
-        </select>
+        </div>
       </Field>
       <Field label="Nota">
         <textarea

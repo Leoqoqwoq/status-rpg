@@ -18,7 +18,7 @@ export function StatBar({ attribute }: { attribute: Attribute }) {
         <span className="font-mono text-xl leading-none text-gold">{attribute.value}</span>
       </div>
       <div className="stat-track mt-1">
-        <div className={`h-full ${bars[attribute.code]}`} style={{ width: `${attribute.value}%` }} />
+        <div className={`stat-fill h-full ${bars[attribute.code]}`} style={{ width: `${attribute.value}%` }} />
       </div>
       <p className="mt-1 text-xs text-muted">{attribute.hint}</p>
     </li>

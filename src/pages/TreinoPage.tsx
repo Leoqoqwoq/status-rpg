@@ -109,7 +109,7 @@ export function TreinoPage() {
           const done = doneIds.has(exercise.id)
           const group = muscleById(exercise.muscleId)
           return (
-            <article key={exercise.id} className="system-frame p-3">
+            <article key={exercise.id} className={`system-frame p-3 ${done ? 'module-done' : ''}`}>
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-display text-lg leading-tight">{exercise.name}</h3>
                 <span className={`shrink-0 border px-1.5 py-1 font-mono text-[10px] uppercase ${badge[exercise.difficulty]}`}>
@@ -120,7 +120,7 @@ export function TreinoPage() {
                 <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{group.name}</p>
               )}
               {exercise.video && (
-                <figure className="mt-3">
+                <figure className="visor mt-3">
                   <video
                     className="aspect-video w-full bg-black object-contain"
                     src={exercise.video.src}
