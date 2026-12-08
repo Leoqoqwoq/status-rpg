@@ -1,0 +1,182 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function validName(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    function validDaily() {
+      let data = request.resource.data;
+      return data.logDate is string
+        && data.logDate.size() == 10
+        && data.xpGranted == true
+        && data.note is string
+        && data.note.size() <= 280
+        && data.keys().hasOnly([
+          'logDate',
+          'weightKg',
+          'studyMinutes',
+          'sleepHours',
+          'workoutMinutes',
+          'mood',
+          'note',
+          'xpGranted'
+        ])
+        && (data.weightKg == null || (data.weightKg is number && data.weightKg > 0 && data.weightKg <= 500))
+        && (data.studyMinutes == null || (data.studyMinutes is number && data.studyMinutes >= 0 && data.studyMinutes <= 1440))
+        && (data.sleepHours == null || (data.sleepHours is number && data.sleepHours >= 0 && data.sleepHours <= 24))
+        && (data.workoutMinutes == null || (data.workoutMinutes is number && data.workoutMinutes >= 0 && data.workoutMinutes <= 1440))
+        && (data.mood == null || (data.mood is number && data.mood >= 1 && data.mood <= 5));
+    }
+
+    function validQuest() {
+      let data = request.resource.data;
+      return validName(data.title, 80)
+        && data.description is string
+        && data.description.size() <= 400
+        && data.targetValue is number
+        && data.targetValue > 0
+        && data.targetValue <= 1000000
+        && data.currentValue is number
+        && data.currentValue >= 0
+        && data.currentValue <= 1000000
+        && data.unit is string
+        && data.unit.size() <= 24
+        && data.xpReward is number
+        && data.xpReward >= 0
+        && data.xpReward <= 5000
+        && (data.titleReward == null || validName(data.titleReward, 40))
+        && data.status in ['active', 'completed']
+        && (data.completedAt == null || data.completedAt is string)
+        && data.createdAt is string
+        && data.keys().hasOnly([
+          'title',
+          'description',
+          'targetValue',
+          'currentValue',
+          'unit',
+          'xpReward',
+          'titleReward',
+          'status',
+          'completedAt',
+          'createdAt'
+        ]);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && validName(request.resource.data.displayName, 40)
+        && validName(request.resource.data.equippedTitle, 40)
+        && request.resource.data.createdAt is string
+        && request.resource.data.keys().hasOnly(['displayName', 'equippedTitle', 'createdAt']);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['equippedTitle'])
+        && validName(request.resource.data.equippedTitle, 40);
+
+      allow delete: if false;
+
+      match /habits/{habitId} {
+        allow read: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && validName(request.resource.data.name, 80)
+          && request.resource.data.xp is number
+          && request.resource.data.xp > 0
+          && request.resource.data.xp <= 500
+          && request.resource.data.active is bool
+          && request.resource.data.sortOrder is number
+          && request.resource.data.createdAt is string
+          && request.resource.data.keys().hasOnly(['name', 'xp', 'active', 'sortOrder', 'createdAt']);
+
+        allow update: if isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+          && request.resource.data.active is bool;
+
+        allow delete: if isOwner(userId);
+      }
+
+      match /habitLogs/{logId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.habitId is string
+          && request.resource.data.logDate is string
+          && request.resource.data.logDate.size() == 10
+          && request.resource.data.xpAwarded is number
+          && request.resource.data.xpAwarded >= 0
+          && request.resource.data.xpAwarded <= 500
+          && request.resource.data.createdAt is string
+          && request.resource.data.keys().hasOnly(['habitId', 'logDate', 'xpAwarded', 'createdAt']);
+
+        allow update: if false;
+      }
+
+      match /dailyLogs/{logId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && validDaily()
+          && logId == request.resource.data.logDate;
+        allow update: if isOwner(userId)
+          && validDaily()
+          && logId == request.resource.data.logDate
+          && (resource.data.xpGranted != true || request.resource.data.xpGranted == true);
+      }
+
+      function workoutXp(difficulty) {
+        return difficulty == 'facil' ? 10 : difficulty == 'medio' ? 20 : 35;
+      }
+
+      function workoutLoad(difficulty) {
+        return difficulty == 'facil' ? 15 : difficulty == 'medio' ? 25 : 40;
+      }
+
+      match /workoutLogs/{logId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.exerciseId is string
+          && request.resource.data.exerciseId.matches('^[a-z0-9-]{2,40}$')
+          && request.resource.data.logDate is string
+          && request.resource.data.logDate.size() == 10
+          && logId == request.resource.data.exerciseId + '_' + request.resource.data.logDate
+          && request.resource.data.difficulty in ['facil', 'medio', 'dificil']
+          && request.resource.data.xpAwarded == workoutXp(request.resource.data.difficulty)
+          && request.resource.data.load == workoutLoad(request.resource.data.difficulty)
+          && request.resource.data.createdAt is string
+          && request.resource.data.keys().hasOnly([
+            'exerciseId',
+            'logDate',
+            'difficulty',
+            'xpAwarded',
+            'load',
+            'createdAt'
+          ]);
+
+        allow update: if false;
+      }
+
+      match /quests/{questId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && validQuest() && request.resource.data.currentValue == 0;
+        allow update: if isOwner(userId)
+          && validQuest()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentValue', 'status', 'completedAt'])
+          && request.resource.data.title == resource.data.title
+          && request.resource.data.xpReward == resource.data.xpReward
+          && request.resource.data.targetValue == resource.data.targetValue;
+      }
+    }
+  }
+}
